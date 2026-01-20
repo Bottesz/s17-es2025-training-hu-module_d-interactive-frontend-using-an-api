@@ -15,32 +15,38 @@ export default function LoginPage() {
   };
 
   const validateForm = () => {
-    const newErrors = {};
-    if (!formData.email) {
-      newErrors.email = "Az email cím kötelező";
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Érvénytelen email formátum";
-    }
+  const newErrors = {};
+  if (!formData.email) {
+    newErrors.email = "Az email cím kötelező";
+  } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    newErrors.email = "Érvénytelen email formátum";
+  }
 
-    if (!formData.password) {
-      newErrors.password = "A jelszó kötelező";
-    }
+  if (!formData.password) {
+    newErrors.password = "A jelszó kötelező";
+  } else if (formData.password.length < 6) {
+    newErrors.password = "A jelszónak legalább 6 karakter hosszúnak kell lennie";
+  }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  setErrors(newErrors);
+  return newErrors; 
+};
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (validateForm()) {
-      try {
-        await login(formData.email, formData.password);
-        navigate("/dashboard");
-      } catch (err) {
-        setErrors({ server: "Hibás email vagy jelszó!" });
-      }
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  const validationErrors = validateForm();
+
+  if (Object.keys(validationErrors).length === 0) {
+    try {
+      
+      await login({ email: formData.email, password: formData.password });
+     
+    } catch (err) {
+     
+      setErrors({ server: "Hibás hitelesítés!" });
     }
-  };
+  }
+};
 
   return (
     <div className="auth-container">
